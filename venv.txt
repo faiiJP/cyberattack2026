@@ -1,0 +1,22 @@
+# สร้าง venv
+python -m venv venv
+
+# Activate (Windows)
+venv\Scripts\activate
+
+# Activate (Mac/Linux)
+source venv/bin/activate
+
+# ติดตั้ง Flask
+pip install -r requirements.txt
+
+# รัน Server
+python app.py
+
+# เลิกใช้งาน venv
+deactivate
+```
+
+เมื่อ Activate แล้วจะเห็น `(venv)` นำหน้า prompt เช่น:
+```
+(venv) C:\ransomware_web> python app.py

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ransomware Simulation — Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080c10;
+  --surface:  #0d1117;
+  --card:     #111820;
+  --border:   #1e2d3d;
+  --border2:  #243447;
+  --text:     #c9d1d9;
+  --muted:    #556070;
+  --mono:     'Share Tech Mono', monospace;
+  --body:     'DM Sans', sans-serif;
+
+  --green:  #3fb950;
+  --red:    #f85149;
+  --yellow: #d29922;
+  --blue:   #388bfd;
+  --cyan:   #58a6ff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* scanline overlay */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:1000;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+  );
+}
+
+/* ── Top bar ─────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky; top:0; z-index:100;
+}
+
+.topbar-logo {
+  font-family: var(--mono); font-size: 26px;
+  color: var(--cyan); letter-spacing: 3px;
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-logo .dot {
+  width:8px; height:8px; border-radius:50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.topbar-badge {
+  font-family: var(--mono); font-size: 18px; letter-spacing: 2px;
+  background: rgba(248,81,73,0.12);
+  border: 1px solid rgba(248,81,73,0.3);
+  color: var(--red); padding: 4px 12px; border-radius: 2px;
+}
+
+/* ── Layout ──────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 53px);
+}
+
+/* ── Sidebar ─────────────────────────────────────── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.section-label {
+  font-family: var(--mono); font-size: 14px; letter-spacing: 3px;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* folder input */
+.folder-wrap { display: flex; flex-direction: column; gap: 6px; }
+.folder-label { font-size: 16px; color: var(--muted); }
+.folder-input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--mono); font-size: 14px;
+  padding: 10px 12px; border-radius: 4px;
+  outline: none; transition: border-color 0.2s;
+}
+.folder-input:focus { border-color: var(--cyan); }
+
+/* divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* action buttons */
+.btn {
+  width: 100%; padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 4px; cursor: pointer;
+  font-family: var(--body); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.3px;
+  display: flex; align-items: center; gap: 10px;
+  transition: all 0.15s; text-align: left;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-generate {
+  background: rgba(56,139,253,0.1);
+  border-color: rgba(56,139,253,0.3);
+  color: var(--blue);
+}
+.btn-generate:hover:not(:disabled) {
+  background: rgba(56,139,253,0.2);
+  border-color: var(--blue);
+}
+
+.btn-encrypt {
+  background: rgba(248,81,73,0.1);
+  border-color: rgba(248,81,73,0.3);
+  color: var(--red);
+}
+.btn-encrypt:hover:not(:disabled) {
+  background: rgba(248,81,73,0.2);
+  border-color: var(--red);
+  box-shadow: 0 0 16px rgba(248,81,73,0.15);
+}
+
+.btn-restore {
+  background: rgba(63,185,80,0.1);
+  border-color: rgba(63,185,80,0.3);
+  color: var(--green);
+}
+.btn-restore:hover:not(:disabled) {
+  background: rgba(63,185,80,0.2);
+  border-color: var(--green);
+}
+
+.btn-sportzone {
+  background: rgba(185, 118, 63,0.1);
+  border-color: rgba(185, 118, 63,0.3);
+  color: var(--orange);
+}
+.btn-sportzone:hover:not(:disabled) {
+  background: rgba(185, 118, 63,0.2);
+  border-color: var(--orange);
+}
+
+.btn-clear {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+.btn-clear:hover:not(:disabled) { border-color: var(--border2); color: var(--text); }
+
+.btn .icon { font-size: 16px; flex-shrink: 0; }
+.btn .label { flex: 1; }
+.btn .badge {
+  font-family: var(--mono); font-size: 14px; letter-spacing: 1px;
+  padding: 2px 6px; border-radius: 2px;
+}
+.btn-encrypt .badge { background: rgba(248,81,73,0.2); color: var(--red); }
+.btn-restore .badge { background: rgba(63,185,80,0.2); color: var(--green); }
+.btn-sportzone .badge { background: rgba(185, 118, 63, 0.2); color: var(--orange); }
+
+/* status card */
+.status-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 14px;
+  font-family: var(--mono); font-size: 14px;
+}
+.status-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+.status-row:last-child { margin-bottom:0; }
+.status-key { color: var(--muted); }
+.status-val { color: var(--text); }
+.status-val.ok  { color: var(--green); }
+.status-val.err { color: var(--red); }
+.status-val.run { color: var(--yellow); }
+
+/* spinner */
+.spinner {
+  width:14px; height:14px; border-radius:50%;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+  flex-shrink:0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Log Panel ───────────────────────────────────── */
+.log-panel {
+  display: flex; flex-direction: column;
+  background: var(--bg);
+}
+
+.log-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+}
+.log-title {
+  font-family: var(--mono); font-size: 14px;
+  color: var(--cyan); letter-spacing: 2px;
+  display: flex; align-items: center; gap: 10px;
+}
+.log-count {
+  font-family: var(--mono); font-size: 14px;
+  color: var(--muted); letter-spacing: 1px;
+}
+
+.log-body {
+  flex: 1; overflow-y: auto; padding: 20px 24px;
+  font-family: var(--mono); font-size: 14px; line-height: 1.8;
+  min-height: 400px;
+}
+
+.log-body::-webkit-scrollbar { width: 4px; }
+.log-body::-webkit-scrollbar-track { background: transparent; }
+.log-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.log-entry {
+  display: flex; gap: 16px; padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  animation: fadeSlide 0.2s ease;
+}
+@keyframes fadeSlide { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:none; } }
+
+.log-time { color: var(--muted); flex-shrink:0; user-select:none; }
+.log-msg  { color: var(--text); word-break: break-all; }
+
+.log-msg.ok   { color: var(--green); }
+.log-msg.err  { color: var(--red); }
+.log-msg.warn { color: var(--yellow); }
+.log-msg.info { color: var(--cyan); }
+.log-msg.lock { color: var(--red); }
+.log-msg.restore { color: var(--green); }
+
+.log-empty {
+  color: var(--muted); text-align: center;
+  padding: 60px 0; font-size: 14px; line-height: 2;
+}
+
+/* progress bar */
+.progress-wrap {
+  padding: 0 24px 16px;
+  display: none;
+}
+.progress-wrap.show { display:block; }
+.progress-bar {
+  height: 2px; background: var(--border);
+  border-radius: 1px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0;
+  border-radius: 1px; transition: width 0.3s;
+}
+.progress-fill.encrypt { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.progress-fill.restore { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.progress-fill.generate { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.progress-fill.indeterminate {
+  width: 30% !important;
+  animation: indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes indeterminate {
+  0%   { margin-left:-30%; }
+  100% { margin-left:100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="dot"></div>
+    RANSOMWARE SIM — CONTROL PANEL
+  </div>
+  <div class="topbar-badge">⚠ TRAINING ONLY — LOCALHOST</div>
+</div>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div>
+      <div class="section-label">Target Folder</div>
+      <div class="folder-wrap">
+        <label class="folder-label">เส้นทางโฟลเดอร์ (เต็ม)</label>
+        <input id="folderInput" class="folder-input"
+               type="text"
+               placeholder="N:\21.IT\SimulationDrills\FakeData"
+               value="N:\21.IT\SimulationDrills\FakeData">
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <div class="section-label">Actions</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+
+        <button class="btn btn-generate" onclick="runJob('generate')">
+          <span class="icon">📁</span>
+          <span class="label">Generate Dummy Files</span>
+        </button>
+
+        <button class="btn btn-encrypt" onclick="confirmEncrypt()">
+          <span class="icon">🔒</span>
+          <span class="label">Simulate Encrypt</span>
+          <span class="badge">SIMULATE</span>
+        </button>
+
+        <button class="btn btn-restore" onclick="runJob('restore')">
+          <span class="icon">✅</span>
+          <span class="label">Restore Files</span>
+          <span class="badge">RECOVER</span>
+        </button>
+
+        <button class="btn btn-sportzone" onclick="window.open('/sportzone', '_blank')">
+          <span class="icon">⚽</span>
+          <span class="label">Sport Zone</span>
+          <span class="badge">SPORT</span>
+        </button>
+
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div>
+      <div class="section-label">Status</div>
+      <div class="status-card">
+        <div class="status-row">
+          <span class="status-key">STATE</span>
+          <span class="status-val" id="statusState">IDLE</span>
+        </div>
+        <div class="status-row">
+          <span class="status-key">JOB</span>
+          <span class="status-val" id="statusJob">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-key">FILES</span>
+          <span class="status-val" id="statusFiles">0</span>
+        </div>
+        <div class="status-row">
+          <span class="status-key">LAST</span>
+          <span class="status-val" id="statusLast">—</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <button class="btn btn-clear" onclick="clearLog()">
+      <span class="icon">🗑</span>
+      <span class="label">ล้าง Log</span>
+    </button>
+
+  </aside>
+
+  <!-- Log Panel -->
+  <main class="log-panel">
+    <div class="log-header">
+      <div class="log-title">
+        <span id="logSpinner" style="display:none">
+          <div class="spinner"></div>
+        </span>
+        REAL-TIME LOG
+      </div>
+      <div class="log-count" id="logCount">0 entries</div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar">
+        <div class="progress-fill indeterminate" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="log-body" id="logBody">
+      <div class="log-empty">
+        ยังไม่มี Log<br>
+        <span style="font-size:14px;">เลือก Action ทางซ้ายเพื่อเริ่ม Simulation</span>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirmModal" style="
+  display:none; position:fixed; inset:0; z-index:999;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+">
+  <div style="
+    background:#0d1117; border:1px solid #f85149;
+    border-radius:6px; padding:32px; max-width:420px; width:90%;
+    font-family:'Share Tech Mono',monospace;
+  ">
+    <div style="font-size:32px; text-align:center; margin-bottom:12px;">⚠️</div>
+    <div style="font-size:14px; color:#f85149; text-align:center; letter-spacing:2px; margin-bottom:16px;">
+      CONFIRM SIMULATE ENCRYPT
+    </div>
+    <div style="font-size:12px; color:#8b949e; line-height:1.8; margin-bottom:24px;">
+      การดำเนินการนี้จะเปลี่ยนนามสกุลไฟล์ทั้งหมดใน<br>
+      Target Folder เป็น <span style="color:#f85149">.CRYPTD</span><br><br>
+      ไม่มีการเข้ารหัสจริง — สามารถกู้คืนได้ทุกไฟล์
+    </div>
+    <div style="display:flex; gap:12px;">
+      <button onclick="closeModal()" style="
+        flex:1; padding:10px; background:transparent;
+        border:1px solid #30363d; border-radius:4px;
+        color:#8b949e; cursor:pointer; font-family:inherit;
+      ">ยกเลิก</button>
+      <button onclick="closeModal(); runJob('encrypt')" style="
+        flex:1; padding:10px;
+        background:rgba(248,81,73,0.15);
+        border:1px solid #f85149; border-radius:4px;
+        color:#f85149; cursor:pointer; font-family:inherit;
+        font-weight:600;
+      ">ยืนยัน — เริ่ม Simulate</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let logCount = 0;
+let running  = false;
+let currentEs = null;
+
+const logBody     = document.getElementById('logBody');
+const logCountEl  = document.getElementById('logCount');
+const logSpinner  = document.getElementById('logSpinner');
+const progressWrap= document.getElementById('progressWrap');
+const progressFill= document.getElementById('progressFill');
+const statusState = document.getElementById('statusState');
+const statusJob   = document.getElementById('statusJob');
+const statusFiles = document.getElementById('statusFiles');
+const statusLast  = document.getElementById('statusLast');
+
+const JOB_LABELS = {
+  generate: 'GENERATE',
+  encrypt:  'ENCRYPT',
+  restore:  'RESTORE',
+};
+const JOB_COLOR = {
+  generate: 'info',
+  encrypt:  'err',
+  restore:  'ok',
+};
+
+function getFolder() {
+  return document.getElementById('folderInput').value.trim();
+}
+
+function confirmEncrypt() {
+  document.getElementById('confirmModal').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('confirmModal').style.display = 'none';
+}
+
+async function runJob(type) {
+  if (running) return;
+  const folder = getFolder();
+  if (!folder) { appendLog('error', '❌ กรุณาระบุ Target Folder'); return; }
+
+  // clear empty state
+  const empty = logBody.querySelector('.log-empty');
+  if (empty) empty.remove();
+
+  setRunning(true, type);
+
+  try {
+    const res  = await fetch(`/api/${type}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ folder })
+    });
+    const data = await res.json();
+    if (!res.ok) { appendLog('error', '❌ ' + (data.error||'เกิดข้อผิดพลาด')); setRunning(false); return; }
+
+    statusJob.textContent = data.job_id;
+    streamLog(data.job_id, type);
+  } catch(e) {
+    appendLog('error', '❌ ' + e.message);
+    setRunning(false);
+  }
+}
+
+function streamLog(jobId, type) {
+  if (currentEs) currentEs.close();
+  currentEs = new EventSource(`/api/stream/${jobId}`);
+
+  currentEs.addEventListener('log', e => {
+    const d = JSON.parse(e.data);
+    appendLog(classify(d.msg, type), d.msg, d.time);
+  });
+
+  currentEs.addEventListener('done', () => {
+    currentEs.close();
+    currentEs = null;
+    setRunning(false);
+    statusLast.textContent = new Date().toLocaleTimeString('th-TH');
+  });
+
+  currentEs.addEventListener('ping', () => {});
+  currentEs.onerror = () => { setRunning(false); };
+}
+
+function classify(msg, type) {
+  if (!msg.trim()) return 'empty';
+  if (msg.startsWith('✔') || msg.startsWith('✅')) return 'ok';
+  if (msg.startsWith('❌')) return 'err';
+  if (msg.startsWith('⚠'))  return 'warn';
+  if (msg.startsWith('🔒')) return 'lock';
+  if (type === 'restore') return 'restore';
+  if (type === 'generate') return 'info';
+  return '';
+}
+
+function appendLog(cls, msg, time) {
+  if (!msg && msg !== '') return;
+  logCount++;
+  logCountEl.textContent = logCount + ' entries';
+
+  const row = document.createElement('div');
+  row.className = 'log-entry';
+
+  const t = document.createElement('span');
+  t.className = 'log-time';
+  t.textContent = time || new Date().toLocaleTimeString('th-TH');
+
+  const m = document.createElement('span');
+  m.className = 'log-msg ' + cls;
+  m.textContent = msg || ' ';
+
+  row.appendChild(t);
+  row.appendChild(m);
+  logBody.appendChild(row);
+  logBody.scrollTop = logBody.scrollHeight;
+
+  // count files
+  if (msg.startsWith('✅') || msg.startsWith('🔒')) {
+    const cur = parseInt(statusFiles.textContent) || 0;
+    statusFiles.textContent = cur + 1;
+  }
+}
+
+function setRunning(state, type) {
+  running = state;
+  logSpinner.style.display = state ? 'inline-flex' : 'none';
+  progressWrap.className = 'progress-wrap' + (state ? ' show' : '');
+  progressFill.className = 'progress-fill indeterminate ' + (state ? (type||'generate') : '');
+
+  document.querySelectorAll('.btn').forEach(b => b.disabled = state);
+
+  if (state) {
+    statusState.textContent = JOB_LABELS[type] || 'RUNNING';
+    statusState.className   = 'status-val run';
+    statusFiles.textContent = '0';
+  } else {
+    statusState.textContent = 'IDLE';
+    statusState.className   = 'status-val ok';
+  }
+}
+
+function clearLog() {
+  logBody.innerHTML = '<div class="log-empty">Log ถูกล้างแล้ว<br><span style="font-size:11px">พร้อมสำหรับการทดสอบครั้งถัดไป</span></div>';
+  logCount = 0;
+  logCountEl.textContent = '0 entries';
+  statusFiles.textContent = '0';
+  statusJob.textContent = '—';
+}
+</script>
+</body>
+</html>

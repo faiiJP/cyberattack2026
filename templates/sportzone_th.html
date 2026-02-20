@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportZone TH — ข่าวกีฬาออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:    #e8192c;
+  --dark:   #0f0f0f;
+  --darker: #080808;
+  --card:   #1a1a1a;
+  --border: #2a2a2a;
+  --text:   #e8e8e8;
+  --muted:  #888;
+  --gold:   #f5a623;
+  --green:  #00c853;
+  --blue:   #1565c0;
+  --font-display: 'Oswald', sans-serif;
+  --font-body:    'Sarabun', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--darker);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ─────────────────────────────── */
+.ticker-bar {
+  background: var(--red);
+  padding: 6px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticker-inner {
+  display: inline-block;
+  animation: ticker 30s linear infinite;
+  font-family: var(--font-display);
+  font-size: 12px; letter-spacing: 1px;
+  padding-left: 100%;
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
+/* ── NAVBAR ─────────────────────────────── */
+.navbar {
+  background: var(--dark);
+  border-bottom: 3px solid var(--red);
+  position: sticky; top:0; z-index:500;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 60px;
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 700;
+  color: #fff; letter-spacing: 2px;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo span { color: var(--red); }
+.nav-logo .dot { width:8px; height:8px; background:var(--red); border-radius:50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+.nav-links { display: flex; gap: 0; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: 13px; font-weight: 600; letter-spacing: 1px;
+  padding: 20px 16px; display: block;
+  border-bottom: 3px solid transparent; margin-bottom:-3px;
+  transition: all 0.2s; text-transform: uppercase;
+}
+.nav-links a:hover, .nav-links a.active { color: #fff; border-bottom-color: var(--red); }
+
+.nav-live {
+  background: var(--red); color: #fff;
+  font-family: var(--font-display); font-size: 12px;
+  padding: 6px 14px; border-radius: 2px; letter-spacing: 2px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── HERO ───────────────────────────────── */
+.hero {
+  max-width: 1200px; margin: 0 auto;
+  padding: 24px 20px; display: grid;
+  grid-template-columns: 2fr 1fr; gap: 20px;
+}
+
+.hero-main {
+  position: relative; overflow: hidden;
+  border-radius: 4px; cursor: pointer;
+  background: var(--card);
+}
+.hero-img {
+  width: 100%; height: 420px; object-fit: cover;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; position: relative;
+}
+.hero-img::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 50%);
+}
+.hero-content {
+  position: absolute; bottom:0; left:0; right:0;
+  padding: 24px;
+}
+.hero-tag {
+  display: inline-block;
+  background: var(--red); color: #fff;
+  font-family: var(--font-display); font-size: 11px; letter-spacing: 2px;
+  padding: 3px 10px; margin-bottom: 10px;
+}
+.hero-title {
+  font-family: var(--font-display); font-size: 26px;
+  font-weight: 700; line-height: 1.2; color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+.hero-meta { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 8px; }
+
+/* sidebar news */
+.hero-sidebar { display: flex; flex-direction: column; gap: 12px; }
+.side-card {
+  background: var(--card); border-radius: 4px;
+  display: flex; gap: 12px; padding: 12px;
+  cursor: pointer; border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.side-card:hover { border-color: var(--red); }
+.side-thumb {
+  width: 80px; height: 60px; border-radius: 2px; flex-shrink:0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.side-content { flex: 1; }
+.side-tag { font-family: var(--font-display); font-size: 10px; color: var(--red); letter-spacing: 1px; }
+.side-title { font-size: 13px; font-weight: 600; line-height: 1.4; margin-top: 4px; }
+.side-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── SCORES BAR ─────────────────────────── */
+.scores-bar {
+  background: var(--card); border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; white-space: nowrap; padding: 0 20px;
+}
+.scores-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0; }
+.score-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-right: 1px solid var(--border);
+  flex-shrink: 0; cursor: pointer; transition: background 0.2s;
+}
+.score-item:hover { background: rgba(255,255,255,0.05); }
+.score-league { font-family: var(--font-display); font-size: 10px; color: var(--red); letter-spacing: 1px; }
+.score-teams { font-size: 13px; font-weight: 600; }
+.score-result {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--gold); padding: 2px 8px;
+  background: rgba(245,166,35,0.1); border-radius: 2px;
+}
+.score-live { font-size: 10px; color: var(--green); letter-spacing: 1px; font-weight: 700; }
+
+/* ── MAIN CONTENT ───────────────────────── */
+.main-content {
+  max-width: 1200px; margin: 0 auto;
+  padding: 24px 20px; display: grid;
+  grid-template-columns: 1fr 300px; gap: 24px;
+}
+
+.section-title {
+  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  letter-spacing: 2px; color: #fff;
+  border-left: 4px solid var(--red); padding-left: 12px;
+  margin-bottom: 16px;
+}
+
+/* news grid */
+.news-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+.news-card {
+  background: var(--card); border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--border); cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.news-card:hover { transform: translateY(-2px); border-color: rgba(232,25,44,0.4); }
+.news-card-img {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+}
+.news-card-body { padding: 14px; }
+.news-card-tag { font-family: var(--font-display); font-size: 10px; color: var(--red); letter-spacing: 1px; }
+.news-card-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin-top: 6px; }
+.news-card-meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+/* sidebar widgets */
+.widget { background: var(--card); border-radius: 4px; margin-bottom: 20px; overflow: hidden; border: 1px solid var(--border); }
+.widget-head {
+  background: var(--red); padding: 10px 16px;
+  font-family: var(--font-display); font-size: 13px; letter-spacing: 2px; color: #fff;
+}
+.widget-body { padding: 12px; }
+
+.standing-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.standing-row:last-child { border-bottom: none; }
+.standing-pos { width:20px; text-align:center; color:var(--muted); font-weight:700; font-size:12px; }
+.standing-pos.top3 { color: var(--gold); }
+.standing-name { flex:1; font-weight:600; }
+.standing-pts { font-family: var(--font-display); font-weight:700; color: var(--gold); }
+
+/* banner ad (inline) */
+.inline-ad {
+  background: linear-gradient(135deg, #1a237e, #283593);
+  border: 1px solid #3949ab; border-radius: 4px;
+  padding: 16px; text-align: center; margin-bottom: 20px; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.inline-ad::before {
+  content: 'AD';
+  position: absolute; top:6px; right:8px;
+  font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 2px;
+}
+.inline-ad-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.inline-ad-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-bottom: 12px; }
+.inline-ad-btn {
+  background: var(--gold); color: #000;
+  font-weight: 700; font-size: 12px; padding: 7px 20px;
+  border-radius: 2px; display: inline-block;
+}
+
+/* ── POPUP AD ───────────────────────────── */
+#popup-overlay {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+#popup-overlay.show { opacity: 1; pointer-events: all; }
+
+.popup-box {
+  width: min(480px, 92vw);
+  background: #fff;
+  border-radius: 4px; overflow: hidden;
+  transform: scale(0.85); transition: transform 0.3s cubic-bezier(0.34,1.4,0.64,1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  position: relative;
+}
+#popup-overlay.show .popup-box { transform: scale(1); }
+
+.popup-close-row {
+  background: #263238; color: #90a4ae;
+  padding: 6px 12px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; letter-spacing: 2px;
+}
+.popup-close-btn {
+  background: #e53935; color: #fff; border: none;
+  padding: 4px 14px; border-radius: 2px; cursor: pointer;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  transition: background 0.2s;
+}
+.popup-close-btn:hover { background: #b71c1c; }
+
+.popup-body { padding: 28px 24px 20px; text-align: center; background: #f5f5f5; }
+.popup-emoji { font-size: 56px; margin-bottom: 10px; display: block; }
+.popup-headline { font-size: 20px; font-weight: 800; color: #c62828; margin-bottom: 6px; font-family: var(--font-body); }
+.popup-sub { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 18px; }
+.popup-cta {
+  display: inline-block;
+  background: linear-gradient(90deg, #e53935, #ff7043);
+  color: #fff; padding: 12px 36px; border-radius: 3px;
+  font-weight: 800; font-size: 15px; text-decoration: none;
+  box-shadow: 0 4px 16px rgba(229,57,53,0.4);
+  cursor: pointer; border: none; font-family: var(--font-body);
+}
+.popup-timer { font-size: 11px; color: #999; margin-top: 12px; }
+.popup-timer span { color: #e53935; font-weight: 700; }
+
+.popup-footer {
+  background: #eeeeee; padding: 8px 16px;
+  font-size: 9px; color: #bbb; text-align: center; letter-spacing: 1px;
+}
+
+/* second popup */
+.popup-body.v2 { background: linear-gradient(180deg, #0a0a0a, #1a1a1a); }
+.popup-body.v2 .popup-headline { color: #ffd600; }
+.popup-body.v2 .popup-sub { color: #aaa; }
+.popup-body.v2 .popup-timer { color: #666; }
+
+/* ── FOOTER ─────────────────────────────── */
+footer {
+  background: var(--dark); border-top: 1px solid var(--border);
+  margin-top: 40px; padding: 24px 20px; text-align: center;
+  font-size: 12px; color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    🔴 LIVE: แมนซิตี้ 2-1 อาร์เซนอล (72') &nbsp;|&nbsp; ⚽ ลิเวอร์พูล vs เชลซี เตะคืนนี้ 20:00 &nbsp;|&nbsp; 🏀 NBA: เลเกอร์ส 118-112 เซลติกส์ &nbsp;|&nbsp; 🏆 บอลไทย: บุรีรัมย์ คว้าแชมป์ไทยลีกสมัยที่ 9 &nbsp;|&nbsp; 🎾 เฟเดอเรอร์ ประกาศอำลาวงการ &nbsp;|&nbsp; 🏎️ F1: เวอร์สแตปเปน โพล โมนาโก &nbsp;|&nbsp;
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="dot"></div>
+      SPORT<span>ZONE</span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="active">หน้าแรก</a>
+      <a href="#">ฟุตบอล</a>
+      <a href="#">บาสเกตบอล</a>
+      <a href="#">มวย</a>
+      <a href="#">F1</a>
+      <a href="#">อื่นๆ</a>
+    </div>
+    <div class="nav-live">🔴 LIVE</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-main">
+    <div class="hero-img">⚽</div>
+    <div class="hero-content">
+      <div class="hero-tag">BREAKING NEWS</div>
+      <div class="hero-title">แมนซิตี้ พลิกล็อกเอาชนะ อาร์เซนอล 3-2<br>ขึ้นนำจ่าฝูง พรีเมียร์ลีก</div>
+      <div class="hero-meta">🕐 10 นาทีที่แล้ว · ⚽ พรีเมียร์ลีก · 👁 128,450 views</div>
+    </div>
+  </div>
+  <div class="hero-sidebar">
+    <div class="side-card">
+      <div class="side-thumb" style="background:#1a237e">🏀</div>
+      <div class="side-content">
+        <div class="side-tag">NBA</div>
+        <div class="side-title">เลเกอร์ส เฉือน เซลติกส์ ในช่วงต่อเวลา ลาบรอน ทำ Triple-Double</div>
+        <div class="side-time">⏱ 35 นาทีที่แล้ว</div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="side-thumb" style="background:#b71c1c">🥊</div>
+      <div class="side-content">
+        <div class="side-tag">มวยสากล</div>
+        <div class="side-title">ซาอูล อัลวาเรซ น็อค KO ยก 8 คว้าแชมป์โลก WBC รุ่น Super Middleweight</div>
+        <div class="side-time">⏱ 1 ชั่วโมงที่แล้ว</div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="side-thumb" style="background:#004d40">🏎️</div>
+      <div class="side-content">
+        <div class="side-tag">F1</div>
+        <div class="side-title">เวอร์สแตปเปน ทำลายสถิติ โพล ติดต่อกัน 9 รายการ ที่โมนาโก กรังด์ปรีซ์</div>
+        <div class="side-time">⏱ 2 ชั่วโมงที่แล้ว</div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="side-thumb" style="background:#4a148c">🏆</div>
+      <div class="side-content">
+        <div class="side-tag">ไทยลีก</div>
+        <div class="side-title">บุรีรัมย์ ยูไนเต็ด ปิดฉากแชมป์ไทยลีก 2024 เหนือ ช้างศึก ขาดลอย</div>
+        <div class="side-time">⏱ 3 ชั่วโมงที่แล้ว</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scores Bar -->
+<div class="scores-bar">
+  <div class="scores-inner">
+    <div class="score-item">
+      <div>
+        <div class="score-league">EPL</div>
+        <div class="score-teams">MCI vs ARS</div>
+        <div class="score-live">● LIVE 72'</div>
+      </div>
+      <div class="score-result">2 - 1</div>
+    </div>
+    <div class="score-item">
+      <div>
+        <div class="score-league">LA LIGA</div>
+        <div class="score-teams">BAR vs RMA</div>
+        <div class="score-live">● LIVE 55'</div>
+      </div>
+      <div class="score-result">1 - 1</div>
+    </div>
+    <div class="score-item">
+      <div>
+        <div class="score-league">NBA</div>
+        <div class="score-teams">LAL vs BOS</div>
+        <div style="font-size:10px;color:var(--muted)">จบการแข่งขัน</div>
+      </div>
+      <div class="score-result">118-112</div>
+    </div>
+    <div class="score-item">
+      <div>
+        <div class="score-league">THAI LEAGUE</div>
+        <div class="score-teams">BUR vs MUF</div>
+        <div style="font-size:10px;color:var(--muted)">จบการแข่งขัน</div>
+      </div>
+      <div class="score-result">3 - 0</div>
+    </div>
+    <div class="score-item">
+      <div>
+        <div class="score-league">SERIE A</div>
+        <div class="score-teams">JUV vs ACM</div>
+        <div style="font-size:10px;color:var(--muted)">คืนนี้ 23:45</div>
+      </div>
+      <div class="score-result">vs</div>
+    </div>
+    <div class="score-item">
+      <div>
+        <div class="score-league">EPL</div>
+        <div class="score-teams">LIV vs CHE</div>
+        <div style="font-size:10px;color:var(--muted)">คืนนี้ 20:00</div>
+      </div>
+      <div class="score-result">vs</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div>
+    <div class="section-title">ข่าวด่วนกีฬา</div>
+    <div class="news-grid">
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#1b5e20,#2e7d32)">⚽</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">พรีเมียร์ลีก</div>
+          <div class="news-card-title">ฮาลันด์ ทำแฮตทริก พา แมนซิตี้ บุกถล่ม เอฟเวอร์ตัน 5-0</div>
+          <div class="news-card-meta">⏱ 2 ชม. · 👁 45,200</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#0d47a1,#1565c0)">🏀</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">NBA Playoffs</div>
+          <div class="news-card-title">สตีเฟน เคอร์รี่ ยิง 54 แต้ม พาวอร์ริเออร์ส ชนะ เกม 7 ตีตั๋วชิงแชมป์</div>
+          <div class="news-card-meta">⏱ 4 ชม. · 👁 88,700</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#4a148c,#6a1b9a)">🎾</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">เทนนิส</div>
+          <div class="news-card-title">คาร์ลอส อัลคาราซ คว้าแชมป์ เฟรนช์โอเพ่น หลังสยบ โจโควิช 3 เซต</div>
+          <div class="news-card-meta">⏱ 5 ชม. · 👁 31,400</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#b71c1c,#c62828)">🥊</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">มวยสากล</div>
+          <div class="news-card-title">ไทยสร้างประวัติศาสตร์! "สมพงษ์" คว้าแชมป์โลก WBO รุ่น Flyweight</div>
+          <div class="news-card-meta">⏱ 6 ชม. · 👁 112,900</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- inline ad -->
+    <div class="inline-ad" onclick="showPopup2()">
+      <div class="inline-ad-title">🎰 แทงบอลออนไลน์ รับเงินจริง ทันที!</div>
+      <div class="inline-ad-sub">โบนัสต้อนรับ 100% สูงสุด ฿5,000 · ถอนได้ไม่อั้น</div>
+      <div class="inline-ad-btn">สมัครรับโบนัสเลย »</div>
+    </div>
+
+    <div class="section-title">ผลบอลวันนี้</div>
+    <div class="news-grid">
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#004d40,#00695c)">🏎️</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">Formula 1</div>
+          <div class="news-card-title">เวอร์สแตปเปน โชว์ฟอร์มเทพ ชนะ โมนาโก GP ยืดแต้มนำ ฮามิลตัน 68 แต้ม</div>
+          <div class="news-card-meta">⏱ 8 ชม. · 👁 67,300</div>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-card-img" style="background:linear-gradient(135deg,#e65100,#ef6c00)">⚽</div>
+        <div class="news-card-body">
+          <div class="news-card-tag">Champions League</div>
+          <div class="news-card-title">เรอัล มาดริด พลิกสกอร์ 3-2 บุกเอาชนะ บาเยิร์น มิวนิค ผ่านเข้ารอบชิงฯ</div>
+          <div class="news-card-meta">⏱ 10 ชม. · 👁 204,500</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="widget">
+      <div class="widget-head">🏆 ตารางคะแนน EPL</div>
+      <div class="widget-body">
+        <div class="standing-row"><div class="standing-pos top3">1</div><div class="standing-name">Man City</div><div class="standing-pts">79</div></div>
+        <div class="standing-row"><div class="standing-pos top3">2</div><div class="standing-name">Arsenal</div><div class="standing-pts">77</div></div>
+        <div class="standing-row"><div class="standing-pos top3">3</div><div class="standing-name">Liverpool</div><div class="standing-pts">74</div></div>
+        <div class="standing-row"><div class="standing-pos">4</div><div class="standing-name">Aston Villa</div><div class="standing-pts">68</div></div>
+        <div class="standing-row"><div class="standing-pos">5</div><div class="standing-name">Tottenham</div><div class="standing-pts">60</div></div>
+        <div class="standing-row"><div class="standing-pos">6</div><div class="standing-name">Chelsea</div><div class="standing-pts">56</div></div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <div class="widget-head">⚽ ดาวซัลโว EPL</div>
+      <div class="widget-body">
+        <div class="standing-row"><div class="standing-pos top3">1</div><div class="standing-name">Haaland</div><div class="standing-pts">28</div></div>
+        <div class="standing-row"><div class="standing-pos top3">2</div><div class="standing-name">Salah</div><div class="standing-pts">24</div></div>
+        <div class="standing-row"><div class="standing-pos top3">3</div><div class="standing-name">Watkins</div><div class="standing-pts">19</div></div>
+        <div class="standing-row"><div class="standing-pos">4</div><div class="standing-name">Palmer</div><div class="standing-pts">18</div></div>
+        <div class="standing-row"><div class="standing-pos">5</div><div class="standing-name">Son</div><div class="standing-pts">17</div></div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <div class="widget-head">🗓️ โปรแกรมคืนนี้</div>
+      <div class="widget-body">
+        <div class="standing-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <div style="font-size:10px;color:var(--red);font-weight:700">EPL · 20:00</div>
+          <div style="font-size:13px;font-weight:600">Liverpool vs Chelsea</div>
+        </div>
+        <div class="standing-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <div style="font-size:10px;color:var(--red);font-weight:700">SERIE A · 23:45</div>
+          <div style="font-size:13px;font-weight:600">Juventus vs AC Milan</div>
+        </div>
+        <div class="standing-row" style="flex-direction:column;align-items:flex-start;gap:2px;border:none">
+          <div style="font-size:10px;color:var(--red);font-weight:700">NBA · 08:30</div>
+          <div style="font-size:13px;font-weight:600">Warriors vs Nuggets</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  © 2025 SportZone TH · ข้อมูลกีฬาออนไลน์ · ติดต่อ: info@sportzone.th
+  <br><span style="font-size:10px;color:#444;margin-top:4px;display:block">⚠ SIMULATION WEBSITE — FOR SECURITY AWARENESS TRAINING ONLY</span>
+</footer>
+
+<!-- ── POPUP 1 (auto after 3s) ───────────────────── -->
+<div id="popup-overlay" onclick="handleOverlayClick(event)">
+  <div class="popup-box" id="popup-box">
+    <div class="popup-close-row">
+      <span>ADVERTISEMENT</span>
+      <button class="popup-close-btn" onclick="startEncrypt()">✕ ปิด</button> 
+    </div>
+    <div class="popup-body" id="popup-body">
+      <span class="popup-emoji">🏆</span>
+      <div class="popup-headline">ยินดีด้วย! คุณได้รับสิทธิ์พิเศษ!</div>
+      <div class="popup-sub">
+        คุณเป็นสมาชิกลำดับที่ <strong style="color:#c62828">1,000,000</strong> ของ SportZone!<br>
+        รับสิทธิ์ดูบอลสด <strong>ฟรี 6 เดือน</strong> + โบนัสเงินสด ฿2,500
+      </div>
+      <button class="popup-cta" onclick="startEncrypt()">🎁 รับรางวัลเลย!</button>
+      <div class="popup-timer">หมดเวลาใน <span id="countdown">05:00</span></div>
+    </div>
+    <div class="popup-footer">SPORTZONE REWARDS PROGRAM · ข้อกำหนดและเงื่อนไขใช้บังคับ · 18+</div>
+  </div>
+</div>
+
+<script>
+// ── Auto-show popup after 3s ──────────────────────────
+setTimeout(() => showPopup(), 3000);
+
+let countdownInterval;
+
+function showPopup() {
+  document.getElementById('popup-overlay').classList.add('show');
+  startCountdown();
+}
+
+function showPopup2() {
+  const body = document.getElementById('popup-body');
+  body.classList.add('v2');
+  body.innerHTML = `
+    <span class="popup-emoji">💰</span>
+    <div class="popup-headline" style="color:#ffd600">แทงบอลออนไลน์ได้เลย!</div>
+    <div class="popup-sub">โบนัสสมาชิกใหม่ 100% · ฝาก ฿500 รับ ฿1,000<br>ระบบฝาก-ถอนออโต้ ภายใน 30 วินาที</div>
+    <button class="popup-cta" onclick="startEncrypt()" style="background:linear-gradient(90deg,#f9a825,#ff8f00);color:#000">💎 สมัครรับโบนัส</button>
+    <div class="popup-timer" style="color:#555">เหลืออีก <span style="color:#ffd600;font-weight:700">47 ที่นั่ง</span> เท่านั้น!</div>
+  `;
+  document.getElementById('popup-overlay').classList.add('show');
+}
+
+function closePopup() {
+  document.getElementById('popup-overlay').classList.remove('show');
+  clearInterval(countdownInterval);
+}
+
+function startEncrypt() {
+  // const folderPath = document.getElementById("folderInput").value;
+  const folderPath = "N:/21.IT/SimulationDrills/FakeData"
+  fetch("/api/encrypt", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      folder: folderPath
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log("Job ID:", data.job_id);
+
+    // ปิด popup หลังจากส่งสำเร็จ
+    closePopup();
+  })
+  .catch(err => {
+    console.error("Error:", err);
+  });
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('popup-overlay')) closePopup();
+}
+
+function startCountdown() {
+  let secs = 300;
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  countdownInterval = setInterval(() => {
+    secs--;
+    if (secs <= 0) { clearInterval(countdownInterval); closePopup(); return; }
+    const m = String(Math.floor(secs/60)).padStart(2,'0');
+    const s = String(secs%60).padStart(2,'0');
+    if (el) el.textContent = `${m}:${s}`;
+  }, 1000);
+}
+</script>
+</body>
+</html>
